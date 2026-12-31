@@ -1,4 +1,4 @@
-# Group 5 — MongoDB (NoSQL) Database Assignment
+# Group 8 — MongoDB (NoSQL) Database Assignment
 
 Undergraduate Information Systems project demonstrating **MongoDB Community Server** installation, configuration, document-oriented database design, CRUD operations, `$lookup` join-like aggregations, and comparison with PostgreSQL.
 
@@ -6,9 +6,9 @@ Undergraduate Information Systems project demonstrating **MongoDB Community Serv
 
 | File / Folder | Description |
 | --- | --- |
-| `slides/MongoDB_Ride_Hailing_Slides.html` | Interactive 14-slide HTML presentation (installation walkthrough, `ride_hailing` design, CRUD, `$lookup`, rehearsal checklist, and DBMS comparison). |
+| `slides/index.html` | Interactive 14-slide HTML presentation (installation walkthrough, `ride_hailing` design, CRUD, `$lookup`, rehearsal checklist, and DBMS comparison). |
 | `ride_hailing.js` | Complete MongoDB script for the `ride_hailing` database (`drivers`, `passengers`, and `trips` collections). |
-| `MongoDB_Road_Management_Assignment.docx` | Formatted Word assignment report with step-by-step installation, queries, and annotated screenshots. |
+| `report.docx` | Formatted Word assignment report with step-by-step installation, queries, and annotated screenshots. |
 | `road_management.js` | MongoDB script for the `road_management` practice database (`locations`, `roads`, `maintenance_records`). |
 | `mongod.conf` | Sample local MongoDB Community Server configuration file (`port: 27017`, `bindIp: 127.0.0.1`). |
 | `screenshots/` | Genuine installation, website, and annotated execution screenshots referenced by the slides and report. |
@@ -17,10 +17,10 @@ Undergraduate Information Systems project demonstrating **MongoDB Community Serv
 
 The full 14-slide interactive HTML presentation is stored in the [`slides/`](slides/) folder:
 
-- **Presentation Deck:** [`slides/MongoDB_Ride_Hailing_Slides.html`](slides/MongoDB_Ride_Hailing_Slides.html)
+- **Presentation Deck:** [`slides/index.html`](slides/index.html)
 
 ### Slide Outline
-1. **Title** — Group 5 MongoDB (NoSQL): Installation & Ride-Hailing Database
+1. **Title** — Group 8 MongoDB (NoSQL): Installation & Ride-Hailing Database
 2. **Introduction** — What Is MongoDB, NoSQL, BSON, `_id`, and Relational Comparison
 3. **Working Environment** — Community Server, MongoDB Compass, `mongosh`, OS & Editions
 4. **Installation (Steps 1 & 2)** — Downloading MongoDB Community Server & Compass
@@ -38,7 +38,7 @@ The full 14-slide interactive HTML presentation is stored in the [`slides/`](sli
 ## Quick Start
 
 ### 1. View the Presentation Slides
-Open `slides/MongoDB_Ride_Hailing_Slides.html` in any web browser.
+Open `slides/index.html` in any web browser.
 - Use **Left / Right arrow keys** or **Space** to navigate slides.
 - Press **Ctrl + P** to print or export the deck to PDF.
 

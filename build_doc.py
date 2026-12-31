@@ -17,7 +17,7 @@ from docx.oxml.ns import qn, nsdecls
 BASE_DIR = Path(__file__).resolve().parent
 SHOTS_DIR = BASE_DIR / "screenshots"
 META_FILE = BASE_DIR / "env_meta.json"
-OUT_DOCX = BASE_DIR / "MongoDB_Road_Management_Assignment.docx"
+OUT_DOCX = BASE_DIR / "report.docx"
 
 BLACK = RGBColor(0, 0, 0)
 
@@ -270,7 +270,7 @@ def build():
     p_title.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p_title.paragraph_format.space_before = Pt(12)
     p_title.paragraph_format.space_after = Pt(4)
-    r_t = p_title.add_run("Database Management Systems Assignment")
+    r_t = p_title.add_run("Group 8 — Database Management Systems Assignment")
     r_t.bold = True
     r_t.font.name = "Calibri"
     r_t.font.size = Pt(18)
