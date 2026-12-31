@@ -321,13 +321,13 @@
           <div>
             <h3>Step 1: MongoDB Community Server</h3>
             <p style="font-size: 13.8px;">Open <code>mongodb.com/try/download/community</code>, select the current version + OS package (Windows MSI / Linux TGZ / macOS), and click <strong>Download</strong>.</p>
-            <img class="shot" src="screenshots/web_01_community_download.png" alt="MongoDB Community Server Download page" />
+            <img class="shot" src="../screenshots/web_01_community_download.png" alt="MongoDB Community Server Download page" />
             <div class="caption">Official Community Server download page (Download button highlighted)</div>
           </div>
           <div>
             <h3>Step 2: MongoDB Compass (GUI)</h3>
             <p style="font-size: 13.8px;">Open <code>mongodb.com/try/download/compass</code>, select your platform, and click <strong>Download</strong> (or check "Install Compass" during the Windows wizard).</p>
-            <img class="shot" src="screenshots/web_02_compass_download.png" alt="MongoDB Compass Download page" />
+            <img class="shot" src="../screenshots/web_02_compass_download.png" alt="MongoDB Compass Download page" />
             <div class="caption">Official Compass GUI download page (Download button highlighted)</div>
           </div>
         </div>
@@ -348,7 +348,7 @@
             <pre class="compact">mkdir -p mongodb data/db logs
 tar -xzf mongodb.tgz -C mongodb
 ./mongodb/mongod --version</pre>
-            <img class="shot-sm" src="screenshots/annotated/01_version_check.png" alt="mongod version verification" />
+            <img class="shot-sm" src="../screenshots/annotated/01_version_check.png" alt="mongod version verification" />
             <div class="caption">Confirming MongoDB Community Server v9.0.9 is installed</div>
           </div>
           <div>
@@ -361,7 +361,7 @@ systemLog:
 net:
   port: 27017
   bindIp: 127.0.0.1</pre>
-            <img class="shot-sm" src="screenshots/annotated/02_config_setup.png" alt="mongod.conf configuration" />
+            <img class="shot-sm" src="../screenshots/annotated/02_config_setup.png" alt="mongod.conf configuration" />
             <div class="caption">Data directory, log path, and default port 27017 configured</div>
           </div>
         </div>
@@ -381,7 +381,7 @@ net:
             <h3>Start <code>mongod</code> &amp; Verify Port 27017</h3>
             <pre class="compact">./mongodb/mongod --config mongod.conf --fork
 ss -tlnp | grep 27017</pre>
-            <img class="shot-sm" src="screenshots/annotated/03_server_start.png" alt="mongod running on port 27017" />
+            <img class="shot-sm" src="../screenshots/annotated/03_server_start.png" alt="mongod running on port 27017" />
             <div class="caption">Server daemon running and listening on 127.0.0.1:27017</div>
           </div>
           <div>
@@ -389,7 +389,7 @@ ss -tlnp | grep 27017</pre>
             <pre class="compact">mongosh
 db.runCommand({ ping: 1 })  // returns { ok: 1 }
 show dbs                     // admin, config, local</pre>
-            <img class="shot-sm" src="screenshots/annotated/04_mongosh_connect.png" alt="MongoDB ping health check" />
+            <img class="shot-sm" src="../screenshots/annotated/04_mongosh_connect.png" alt="MongoDB ping health check" />
             <div class="caption">Connection verified with <code>{ ok: 1.0 }</code> and default system databases</div>
           </div>
         </div>
