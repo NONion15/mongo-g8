@@ -1,0 +1,10 @@
+# Local MongoDB binaries, data files, and logs
+mongodb/
+data/
+logs/
+
+# Python virtual environment and cache
+.venv/
+__pycache__/
+*.pyc
+.DS_Store

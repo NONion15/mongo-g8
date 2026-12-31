@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Group 5 — MongoDB Ride-Hailing Database Presentation</title>
+  <style>
+    :root {
+      --bg: #f7faf8;
+      --card: #ffffff;
+      --ink: #132019;
+      --muted: #4a5b52;
+      --green: #00684a;
+      --green-soft: #e6f4ee;
+      --border: #d4e0d9;
+      --code-bg: #101714;
+      --code-fg: #e7f4ed;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: #e8efeb;
+      color: var(--ink);
+      overflow: hidden;
+    }
+    .deck {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 20px 64px;
+    }
+    .slide {
+      display: none;
+      width: min(1180px, 100%);
+      height: min(690px, 100%);
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: 0 18px 42px rgba(15, 36, 26, 0.10);
+      padding: 34px 44px;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow-y: auto;
+    }
+    .slide.active { display: flex; }
+    .slide-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid var(--green-soft);
+      padding-bottom: 9px;
+      margin-bottom: 16px;
+    }
+    .tag {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--green);
+      background: var(--green-soft);
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+    .slide-num { font-size: 13px; color: var(--muted); font-weight: 600; }
+    h1 { font-size: 40px; line-height: 1.15; color: var(--ink); margin-bottom: 14px; }
+    h2 { font-size: 25px; line-height: 1.2; color: var(--ink); margin-bottom: 12px; }
+    h3 { font-size: 15.5px; color: var(--green); margin-bottom: 7px; }
+    p { font-size: 15.5px; line-height: 1.5; color: var(--muted); margin-bottom: 10px; }
+    .content { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
+    .box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    ul, ol { padding-left: 20px; }
+    li { font-size: 14.8px; line-height: 1.48; color: var(--ink); margin-bottom: 6px; }
+    pre {
+      background: var(--code-bg);
+      color: var(--code-fg);
+      border-radius: 9px;
+      padding: 12px 14px;
+      font-family: "DejaVu Sans Mono", "JetBrains Mono", monospace;
+      font-size: 12.2px;
+      line-height: 1.42;
+      overflow-x: auto;
+      margin-bottom: 8px;
+    }
+    pre.compact { font-size: 11.2px; line-height: 1.36; padding: 10px 12px; }
+    code {
+      font-family: "DejaVu Sans Mono", "JetBrains Mono", monospace;
+      font-size: 0.91em;
+      background: var(--green-soft);
+      color: var(--green);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+    pre code { background: none; color: inherit; padding: 0; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.6px;
+      margin-top: 4px;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 7px 9px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th { background: var(--green-soft); color: var(--ink); font-weight: 700; }
+    .shot {
+      width: 100%;
+      max-height: 285px;
+      object-fit: contain;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #10151c;
+      display: block;
+    }
+    .shot-sm {
+      width: 100%;
+      max-height: 215px;
+      object-fit: contain;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #10151c;
+      display: block;
+    }
+    .caption {
+      font-size: 12.5px;
+      color: var(--muted);
+      text-align: center;
+      margin-top: 5px;
+    }
+    .hero {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      height: 100%;
+      gap: 14px;
+    }
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 8px;
+    }
+    .pill {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 14px;
+      color: var(--ink);
+    }
+    .pill strong { color: var(--green); }
+    .controls {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 54px;
+      background: #ffffff;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 28px;
+      z-index: 10;
+    }
+    .btn-group { display: flex; gap: 10px; align-items: center; }
+    button {
+      background: var(--green);
+      color: #fff;
+      border: none;
+      border-radius: 7px;
+      padding: 8px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.secondary { background: var(--green-soft); color: var(--green); }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
+    .progress-wrap {
+      flex: 1;
+      max-width: 360px;
+      height: 6px;
+      background: var(--green-soft);
+      border-radius: 999px;
+      margin: 0 20px;
+      overflow: hidden;
+    }
+    .progress-bar { height: 100%; background: var(--green); width: 7%; transition: width 0.2s ease; }
+    .hint { font-size: 13px; color: var(--muted); }
+    @media print {
+      body { overflow: visible; background: #fff; }
+      .deck { display: block; padding: 0; height: auto; }
+      .slide { display: flex !important; page-break-after: always; box-shadow: none; margin: 0 auto 20px; height: 95vh; }
+      .controls { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="deck">
+    <!-- Slide 1: Title -->
+    <section class="slide active">
+      <div class="slide-header">
+        <span class="tag">Group 5 &bull; Database Management Systems</span>
+        <span class="slide-num">Slide 1 / 14</span>
+      </div>
+      <div class="content hero">
+        <h1>MongoDB (NoSQL):<br />Installation &amp; Ride-Hailing Database</h1>
+        <p style="font-size: 19px; max-width: 800px;">
+          Complete start-to-finish walkthrough: installing and configuring MongoDB Community Server, designing the <code>ride_hailing</code> database, running CRUD &amp; <code>$lookup</code> queries, and comparing with PostgreSQL.
+        </p>
+        <div class="hero-meta">
+          <div class="pill"><strong>DBMS:</strong> MongoDB Community Server v9.0.9</div>
+          <div class="pill"><strong>Database:</strong> <code>ride_hailing</code></div>
+          <div class="pill"><strong>Collections:</strong> <code>drivers</code>, <code>passengers</code>, <code>trips</code></div>
+          <div class="pill"><strong>Tools:</strong> Community Server, Compass &amp; <code>mongosh</code></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 2: What is MongoDB -->
+    <section class="slide">
+      <div class="slide-header">
+        <span class="tag">1. Introduction</span>
+        <span class="slide-num">Slide 2 / 14</span>
+      </div>
+      <div class="content">
+        <h2>What Is MongoDB?</h2>
+        <div class="grid-2">
+          <div>
+            <div class="box" style="margin-bottom: 12px;">
+              <h3>Key Concepts</h3>
+              <ul>
+                <li><strong>NoSQL ("Not Only SQL"):</strong> Stores data as flexible documents instead of rigid relational tables.</li>
+                <li><strong>BSON (Binary JSON):</strong> Binary-encoded document format supporting strings, numbers, arrays, dates, and ObjectIds.</li>
+                <li><strong><code>_id</code> Field:</strong> Uniquely identifies each document (auto-generated or set manually like <code>"D001"</code>).</li>
+              </ul>
+            </div>
+            <pre>{
+  _id: "D001",
+  name: "Abebe Kebede",
+  phone: "0911111111",
+  vehicle: "Toyota Vitz",
+  status: "Available"
+}</pre>
+          </div>
+          <div>
+            <table>
+              <thead>
+                <tr><th>MongoDB Term</th><th>Meaning</th><th>Relational Equivalent</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><strong>Database</strong></td><td>Container holding collections</td><td>Database</td></tr>
+                <tr><td><strong>Collection</strong></td><td>Group of documents</td><td>Table</td></tr>
+                <tr><td><strong>Document</strong></td><td>One record (fields &amp; values)</td><td>Row</td></tr>
+                <tr><td><strong>Field</strong></td><td>Named attribute</td><td>Column</td></tr>
+                <tr><td><strong>Value</strong></td><td>Data stored in a field</td><td>Cell value</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 3: Working Environment & Tools -->
+    <section class="slide">
+      <div class="slide-header">
+        <span class="tag">2. Working Environment</span>
+        <span class="slide-num">Slide 3 / 14</span>
+      </div>
+      <div class="content">
+        <h2>MongoDB Tools, Operating Systems &amp; Editions</h2>
+        <div class="grid-3" style="margin-bottom: 16px;">
+          <div class="box">
+            <h3>MongoDB Community Server</h3>
+            <p style="font-size: 14.5px; margin: 0;">The free, self-managed database server that stores and manages data — <strong>the engine</strong>.</p>
+          </div>
+          <div class="box">
+            <h3>MongoDB Compass</h3>
+            <p style="font-size: 14.5px; margin: 0;">Graphical user interface (GUI) to browse collections, view documents, and run queries — <strong>the visual tool</strong>.</p>
+          </div>
+          <div class="box">
+            <h3>mongosh</h3>
+            <p style="font-size: 14.5px; margin: 0;">Command-line shell (CLI) for typing JavaScript-based MongoDB commands — <strong>the terminal</strong>.</p>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="box">
+            <h3>Supported Operating Systems</h3>
+            <p style="font-size: 14.5px; margin: 0;">Official packages are available for <strong>Windows</strong>, <strong>Linux</strong>, and <strong>macOS</strong>.</p>
+          </div>
+          <div class="box">
+            <h3>MongoDB Editions</h3>
+            <p style="font-size: 14.5px; margin: 0;"><strong>Community Server</strong> (free, self-managed), <strong>Enterprise Advanced</strong> (commercial), and <strong>MongoDB Atlas</strong> (managed cloud).</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 4: Installation Step 1 & 2 (Download Website) -->
+    <section class="slide">
+      <div class="slide-header">
+        <span class="tag">3. Installation &bull; Steps 1 &amp; 2</span>
+        <span class="slide-num">Slide 4 / 14</span>
+      </div>
+      <div class="content">
+        <h2>Step 1 &amp; 2: Download Community Server &amp; Compass</h2>
+        <div class="grid-2">
+          <div>
+            <h3>Step 1: MongoDB Community Server</h3>
+            <p style="font-size: 13.8px;">Open <code>mongodb.com/try/download/community</code>, select the current version + OS package (Windows MSI / Linux TGZ / macOS), and click <strong>Download</strong>.</p>
+            <img class="shot" src="screenshots/web_01_community_download.png" alt="MongoDB Community Server Download page" />
+            <div class="caption">Official Community Server download page (Download button highlighted)</div>
+          </div>
+          <div>
+            <h3>Step 2: MongoDB Compass (GUI)</h3>
+            <p style="font-size: 13.8px;">Open <code>mongodb.com/try/download/compass</code>, select your platform, and click <strong>Download</strong> (or check "Install Compass" during the Windows wizard).</p>
+            <img class="shot" src="screenshots/web_02_compass_download.png" alt="MongoDB Compass Download page" />
+            <div class="caption">Official Compass GUI download page (Download button highlighted)</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 5: Installation Step 3 (Extract, Verify & Configure) -->
+    <section class="slide">
+      <div class="slide-header">
+        <span class="tag">3. Installation &bull; Steps 3 &amp; 4</span>
+        <span class="slide-num">Slide 5 / 14</span>
+      </div>
+      <div class="content">
+        <h2>Step 3 &amp; 4: Extract, Verify Version &amp; Configure <code>mongod.conf</code></h2>
+        <div class="grid-2">
+          <div>
+            <h3>Extract &amp; Verify Installation</h3>
+            <pre class="compact">mkdir -p mongodb data/db logs
+tar -xzf mongodb.tgz -C mongodb
+./mongodb/mongod --version</pre>
+            <img class="shot-sm" src="screenshots/annotated/01_version_check.png" alt="mongod version verification" />
+            <div class="caption">Confirming MongoDB Community Server v9.0.9 is installed</div>
+          </div>
+          <div>
+            <h3>Create <code>mongod.conf</code></h3>
+            <pre class="compact">storage:
+  dbPath: ./data/db
+systemLog:
+  destination: file
+  path: ./logs/mongod.log
+net:
+  port: 27017
+  bindIp: 127.0.0.1</pre>
+            <img class="shot-sm" src="screenshots/annotated/02_config_setup.png" alt="mongod.conf configuration" />
+            <div class="caption">Data directory, log path, and default port 27017 configured</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 6: Installation Step 5 & 6 (Start Server & Connect) -->
+    <section class="slide">
+      <div class="slide-header">
+        <span class="tag">3. Installation &bull; Steps 5 &amp; 6</span>
+        <span class="slide-num">Slide 6 / 14</span>
+      </div>
+      <div class="content">
+        <h2>Step 5 &amp; 6: Start Server (<code>27017</code>) &amp; Test Connection</h2>
+        <div class="grid-2">
+          <div>
+            <h3>Start <code>mongod</code> &amp; Verify Port 27017</h3>
+            <pre class="compact">./mongodb/mongod --config mongod.conf --fork
+ss -tlnp | grep 27017</pre>
+            <img class="shot-sm" src="screenshots/annotated/03_server_start.png" alt="mongod running on port 27017" />
+            <div class="caption">Server daemon running and listening on 127.0.0.1:27017</div>
+          </div>
+          <div>
+            <h3>Connect &amp; Run Health Check (<code>ping</code>)</h3>
+            <pre class="compact">mongosh
+db.runCommand({ ping: 1 })  // returns { ok: 1 }
+show dbs                     // admin, config, local</pre>
+            <img class="shot-sm" src="screenshots/annotated/04_mongosh_connect.png" alt="MongoDB ping health check" />
+            <div class="caption">Connection verified with <code>{ ok: 1.0 }</code> and default system databases</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 7: Database Design & Setup -->
+    <section class="slide">
+      <div class="slide-header">
+        <span class="tag">4. Database Design</span>
+        <span class="slide-num">Slide 7 / 14</span>
+      </div>
+      <div class="content">
+        <h2>Ride-Hailing Database Setup (<code>ride_hailing</code>)</h2>
+        <div class="grid-2">
+          <div>
+            <table>
+              <thead>
+                <tr><th>Collection</th><th>Information Stored</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><code>drivers</code></td><td><code>_id</code>, <code>name</code>, <code>phone</code>, <code>vehicle</code>, <code>status</code></td></tr>
+                <tr><td><code>passengers</code></td><td><code>_id</code>, <code>name</code>, <code>phone</code></td></tr>
+                <tr><td><code>trips</code></td><td><code>_id</code>, <code>passenger_id</code>, <code>driver_id</code>, <code>pickup</code>, <code>destination</code>, <code>fare</code>, <code>status</code></td></tr>
+              </tbody>
+            </table>
+            <div class="box" style="margin-top: 14px;">
+              <h3>Reference-Based Design</h3>
+              <p style="font-size: 14.5px; margin: 0;">
+                Each trip stores <code>passenger_id</code> and <code>driver_id</code> pointing to <code>_id</code> in <code>passengers</code> and <code>drivers</code>. This avoids duplicating driver and passenger details in every trip.
+              </p>
+            </div>
+          </div>
+          <div>
+            <h3>Create Database, Collections &amp; Check Counts</h3>
+            <pre>// 1. USE DATABASE
+use ride_hailing
+
+// 2. CREATE COLLECTIONS
+db.createCollection("drivers")
+db.createCollection("passengers")
+db.createCollection("trips")
+
+// 6. DISPLAY COLLECTIONS
+show collections
+
+// 7. COUNT DOCUMENTS
+db.drivers.countDocuments({})
+db.passengers.countDocuments({})
+db.trips.countDocuments({})</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 8: Insert Sample Data -->
+    <section class="slide">
+      <div class="slide-header">
+        <span class="tag">5. Sample Data</span>
+        <span class="slide-num">Slide 8 / 14</span>
+      </div>
+      <div class="content">
+        <h2>Inserting 5 Sample Records per Collection</h2>
+        <pre class="compact">// 3. INSERT DRIVERS
+db.drivers.insertMany([
+  {_id: "D001", name: "Abebe Kebede", phone: "0911111111", vehicle: "Toyota Vitz", status: "Available"},
+  {_id: "D002", name: "Dawit Bekele", phone: "0911111112", vehicle: "Toyota Corolla", status: "Busy"},
+  {_id: "D003", name: "Mekdes Tadesse", phone: "0911111113", vehicle: "Hyundai", status: "Available"},
+  {_id: "D004", name: "Samuel Girma", phone: "0911111114", vehicle: "Suzuki", status: "Busy"},
+  {_id: "D005", name: "Betty Tesfaye", phone: "0911111115", vehicle: "Toyota Vitz", status: "Available"}
+])
+
+// 4. INSERT PASSENGERS
+db.passengers.insertMany([
+  {_id: "P001", name: "Hana Alemu", phone: "0922222221"},
+  {_id: "P002", name: "Abel Getachew", phone: "0922222222"},
+  {_id: "P003", name: "Sara Bekele", phone: "0922222223"},
+  {_id: "P004", name: "Meron Haile", phone: "0922222224"},
+  {_id: "P005", name: "Yonas Daniel", phone: "0922222225"}
+])
+
+// 5. INSERT TRIPS
+db.trips.insertMany([
+  {_id: "T001", passenger_id: "P001", driver_id: "D001", pickup: "Bole", destination: "Piassa", fare: 250, status: "Completed"},
+  {_id: "T002", passenger_id: "P002", driver_id: "D002", pickup: "Megenagna", destination: "CMC", fare: 180, status: "Completed"},
+  {_id: "T003", passenger_id: "P003", driver_id: "D003", pickup: "Mexico", destination: "Bole", fare: 300, status: "Pending"},
+  {_id: "T004", passenger_id: "P004", driver_id: "D004", pickup: "Piassa", destination: "Kazanchis", fare: 150, status: "Completed"},
+  {_id: "T005", passenger_id: "P005", driver_id: "D005", pickup: "CMC", destination: "Bole", fare: 220, status: "Pending"}
+])</pre>
+      </div>
+    </section>
+
+    <!-- Slide 9: CRUD Create & Read -->
+    <section class="slide">
+      <div class="slide-header">
+        <span class="tag">6. CRUD Operations &bull; Create &amp; Read</span>
+        <span class="slide-num">Slide 9 / 14</span>
+      </div>
+      <div class="content">
+        <h2>Create (<code>insertOne</code>) and Read (<code>find</code>)</h2>
+        <div class="grid-2">
+          <div>
+            <h3>Create — Insert One Test Trip (<code>T006</code>)</h3>
+            <pre>// 8. CREATE - INSERT ONE TRIP
+db.trips.insertOne({
+  _id: "T006",
+  passenger_id: "P001",
+  driver_id: "D001",
+  pickup: "Bole",
+  destination: "CMC",
+  fare: 200,
+  status: "Pending"
+})</pre>
+            <p style="font-size: 14px;">Using a separate test document (<code>T006</code>) keeps the five original trips (<code>T001</code>–<code>T005</code>) untouched during live demos.</p>
+          </div>
+          <div>
+            <h3>Read — Retrieve &amp; Filter Documents</h3>
+            <pre>// 9. READ - DISPLAY ALL COLLECTIONS
+db.drivers.find()
+db.passengers.find()
+db.trips.find()
+
+// FIND AVAILABLE DRIVERS
+db.drivers.find({status: "Available"})
+
+// FIND TRIPS WITH FARE GREATER THAN 200
+db.trips.find({fare: {$gt: 200}})</pre>
+            <p style="font-size: 14px;"><code>find()</code> with no filter returns all documents; <code>$gt</code> filters numeric fields strictly greater than 200.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 10: Join with $lookup -->
+    <section class="slide">
+      <div class="slide-header">
+        <span class="tag">7. Aggregation &bull; $lookup Join</span>
+        <span class="slide-num">Slide 10 / 14</span>
+      </div>
+      <div class="content">
+        <h2>Joining Collections Using <code>$lookup</code></h2>
+        <div class="grid-2">
+          <div>
+            <h3>Join Trips with Drivers</h3>
+            <pre>// 10. JOIN - $LOOKUP (TRIPS + DRIVERS)
+db.trips.aggregate([
+  {
+    $lookup: {
+      from: "drivers",
+      localField: "driver_id",
+      foreignField: "_id",
+      as: "driver_details"
+    }
+  }
+])</pre>
+          </div>
+          <div>
+            <h3>Join Trips with Passengers</h3>
+            <pre>// JOIN TRIPS WITH PASSENGERS
+db.trips.aggregate([
+  {
+    $lookup: {
+      from: "passengers",
+      localField: "passenger_id",
+      foreignField: "_id",
+      as: "passenger_details"
+    }
+  }
+])</pre>
+          </div>
+        </div>
+        <div class="box" style="margin-top: 8px;">
+          <strong>How <code>$lookup</code> works:</strong> Works like a left outer join — <code>from</code> names the target collection, <code>localField</code> matches <code>foreignField</code>, and matching documents are placed into the output array specified by <code>as</code>.
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 11: CRUD Update, Delete & Verify -->
+    <section class="slide">
+      <div class="slide-header">
+        <span class="tag">8. CRUD Operations &bull; Update &amp; Delete</span>
+        <span class="slide-num">Slide 11 / 14</span>
+      </div>
+      <div class="content">
+        <h2>Update, Delete, and Verify Final Counts</h2>
+        <div class="grid-2">
+          <div>
+            <h3>Update (<code>updateOne</code> &amp; <code>updateMany</code>)</h3>
+            <pre>// 11. UPDATE - MODIFY ONE TRIP
+db.trips.updateOne(
+  {_id: "T006"},
+  {$set: {status: "Completed"}}
+)
+
+// 12. UPDATE MANY DRIVERS
+db.drivers.updateMany(
+  {status: "Busy"},
+  {$set: {status: "Available"}}
+)</pre>
+          </div>
+          <div>
+            <h3>Delete &amp; Verify (<code>deleteOne</code> &amp; <code>deleteMany</code>)</h3>
+            <pre>// 13. DELETE - REMOVE ONE TRIP
+db.trips.deleteOne({_id: "T006"})
+
+// 14. DELETE MANY
+db.trips.deleteMany({status: "Cancelled"})
+
+// 15. VERIFY DELETION
+db.trips.find({_id: "T006"})
+
+// 16. FINAL DOCUMENT COUNTS
+db.drivers.countDocuments({})
+db.passengers.countDocuments({})
+db.trips.countDocuments({})</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 12: Start-to-Finish Rehearsal Walkthrough -->
+    <section class="slide">
+      <div class="slide-header">
+        <span class="tag">9. Start-to-Finish Rehearsal</span>
+        <span class="slide-num">Slide 12 / 14</span>
+      </div>
+      <div class="content">
+        <h2>End-to-End Presentation &amp; Live Demo Rehearsal</h2>
+        <div class="grid-2">
+          <div>
+            <table>
+              <thead>
+                <tr><th>Phase</th><th>Action to Perform / Say</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><strong>1. Install</strong></td><td>Show Community Server &amp; Compass downloads, <code>mongod --version</code>, and <code>mongod.conf</code>.</td></tr>
+                <tr><td><strong>2. Start</strong></td><td>Start <code>mongod</code> on port <code>27017</code>; confirm with <code>ping: 1</code> and <code>show dbs</code>.</td></tr>
+                <tr><td><strong>3. Setup DB</strong></td><td>Run <code>use ride_hailing</code>, create 3 collections, insert 5 records each, verify counts = 5.</td></tr>
+                <tr><td><strong>4. Create/Read</strong></td><td>Insert test trip <code>T006</code>; filter <code>Available</code> drivers and trips with <code>fare &gt; 200</code>.</td></tr>
+                <tr><td><strong>5. Join</strong></td><td>Run <code>$lookup</code> for <code>driver_details</code> and <code>passenger_details</code>.</td></tr>
+                <tr><td><strong>6. Update/Del</strong></td><td>Update <code>T006</code> to <code>Completed</code>, set <code>Busy</code> drivers to <code>Available</code>, delete <code>T006</code>, verify count = 5.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="box">
+            <h3>Quick Troubleshooting Checklist</h3>
+            <ul>
+              <li><strong>Cannot connect in <code>mongosh</code>?</strong> Verify <code>mongod</code> is running and listening on <code>127.0.0.1:27017</code>.</li>
+              <li><strong>Duplicate key error on <code>_id</code>?</strong> Drop or clear existing sample docs before re-running <code>insertMany()</code>.</li>
+              <li><strong>Database missing in <code>show dbs</code>?</strong> MongoDB shows a database only after the first document is inserted.</li>
+              <li><strong><code>$lookup</code> array empty?</strong> Check exact spelling and capitalization of <code>driver_id</code> / <code>passenger_id</code>.</li>
+              <li><strong><code>matchedCount: 0</code> or <code>deletedCount: 0</code>?</strong> Confirm <code>T006</code> was inserted before running update/delete.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 13: Comparison & Evaluation -->
+    <section class="slide">
+      <div class="slide-header">
+        <span class="tag">10. Comparison &amp; Evaluation</span>
+        <span class="slide-num">Slide 13 / 14</span>
+      </div>
+      <div class="content">
+        <h2>MongoDB vs. PostgreSQL</h2>
+        <table style="margin-bottom: 14px;">
+          <thead>
+            <tr><th>Feature</th><th>PostgreSQL (Relational)</th><th>MongoDB (NoSQL)</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Data Model</strong></td><td>Tables, rows, and columns</td><td>Collections, BSON documents, and fields</td></tr>
+            <tr><td><strong>Query Language</strong></td><td>SQL</td><td>MongoDB Query Language &amp; aggregation pipelines</td></tr>
+            <tr><td><strong>Schema</strong></td><td>Defined table schema</td><td>Flexible document structure</td></tr>
+            <tr><td><strong>Relationships</strong></td><td>Enforced foreign keys &amp; SQL JOINs</td><td>References (<code>$lookup</code>) or embedded documents</td></tr>
+          </tbody>
+        </table>
+        <div class="grid-2">
+          <div class="box">
+            <h3>Advantages of MongoDB</h3>
+            <ul>
+              <li>Flexible document structure &amp; JSON-like format.</li>
+              <li>Rich querying, indexing, and horizontal scaling (sharding).</li>
+            </ul>
+          </div>
+          <div class="box">
+            <h3>Disadvantages of MongoDB</h3>
+            <ul>
+              <li>No enforced relational foreign-key constraints.</li>
+              <li>Possible data duplication; complex joins need extra work.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 14: Conclusion -->
+    <section class="slide">
+      <div class="slide-header">
+        <span class="tag">11. Conclusion</span>
+        <span class="slide-num">Slide 14 / 14</span>
+      </div>
+      <div class="content">
+        <h2>Summary &amp; Key Takeaways</h2>
+        <div class="grid-2">
+          <div class="box">
+            <h3>What We Accomplished</h3>
+            <ul>
+              <li>Downloaded, configured, and started MongoDB Community Server v9.0.9 on port <code>27017</code>.</li>
+              <li>Built the <code>ride_hailing</code> database with <code>drivers</code>, <code>passengers</code>, and <code>trips</code> collections (5 records each).</li>
+              <li>Executed full CRUD (<code>insertOne</code>, <code>find</code>, <code>updateOne</code>, <code>updateMany</code>, <code>deleteOne</code>, <code>deleteMany</code>) and <code>$lookup</code> joins.</li>
+            </ul>
+          </div>
+          <div class="box">
+            <h3>What We Learned</h3>
+            <ul>
+              <li>How to install, configure, and verify a local NoSQL database server from scratch.</li>
+              <li>How document-oriented databases structure and link related collections using references.</li>
+              <li>How MongoDB compares to PostgreSQL and how to run a clean, safe live demo.</li>
+            </ul>
+          </div>
+        </div>
+        <p style="text-align: center; font-size: 19px; color: var(--green); font-weight: 700; margin-top: 18px;">Thank you for listening! Any questions?</p>
+      </div>
+    </section>
+  </div>
+
+  <div class="controls">
+    <div class="btn-group">
+      <button id="prevBtn" class="secondary">&larr; Previous</button>
+      <button id="nextBtn">Next &rarr;</button>
+    </div>
+    <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+    <div class="hint">Use &larr; / &rarr; arrow keys or Space &nbsp;|&nbsp; Press Ctrl+P to export PDF</div>
+  </div>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll(".slide"));
+    let idx = 0;
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const progressBar = document.getElementById("progressBar");
+
+    function render() {
+      slides.forEach((s, i) => s.classList.toggle("active", i === idx));
+      prevBtn.disabled = idx === 0;
+      nextBtn.disabled = idx === slides.length - 1;
+      progressBar.style.width = `${((idx + 1) / slides.length) * 100}%`;
+    }
+    function next() { if (idx < slides.length - 1) { idx++; render(); } }
+    function prev() { if (idx > 0) { idx--; render(); } }
+
+    prevBtn.addEventListener("click", prev);
+    nextBtn.addEventListener("click", next);
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight" || e.key === " " || e.key === "PageDown") { e.preventDefault(); next(); }
+      if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); prev(); }
+      if (e.key === "Home") { idx = 0; render(); }
+      if (e.key === "End") { idx = slides.length - 1; render(); }
+    });
+    render();
+  </script>
+</body>
+</html>

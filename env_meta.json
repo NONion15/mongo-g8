@@ -1,0 +1,6 @@
+{
+  "mongod_version": "v9.0.9",
+  "client_tool": "PyMongo 4.20.3 (Python 3 CLI against MongoDB Community Server)",
+  "mongosh_version": "PyMongo 4.20.3",
+  "os_name": "Omarchy Linux (Arch-based, x86_64)"
+}
